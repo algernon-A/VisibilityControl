@@ -6,6 +6,7 @@
 namespace VisibilityControl.Patches
 {
     using System;
+    using System.Collections.Generic;
     using HarmonyLib;
     using UnityEngine;
     using static PrefabManager;
@@ -160,69 +161,6 @@ namespace VisibilityControl.Patches
 
                 // Apply override distance as max, otherwise props won't be visible at all in LOD mode.
                 __instance.m_maxRenderDistance = Mathf.Max(s_propMinDistance, __instance.m_maxRenderDistance * propMult, overrideDistance);
-            }
-        }
-
-        /// <summary>
-        /// Harmony postfix to <see cref="PropInstance.PopulateGroupData(PropInfo, int, InstanceID, Vector3, float, float, Color, ref int, ref int, Vector3, RenderGroup.MeshData, ref Vector3, ref Vector3, ref float, ref float)"/>
-        /// to apply custom LOD visibility distance modifers.
-        /// </summary>
-        /// <param name="info">Instance <see cref="PropInfo"/> prefab.</param>
-        /// <param name="layer">Render group layer.</param>
-        /// <param name="maxInstanceDistance">Maximum instance visibility distance.</param>
-        [HarmonyPatch(typeof(PropInstance), nameof(PropInstance.PopulateGroupData))]
-
-        [HarmonyPatch(
-            new Type[]
-            {
-                typeof(PropInfo),
-                typeof(int),
-                typeof(InstanceID),
-                typeof(Vector3),
-                typeof(float),
-                typeof(float),
-                typeof(Color),
-                typeof(int),
-                typeof(int),
-                typeof(Vector3),
-                typeof(RenderGroup.MeshData),
-                typeof(Vector3),
-                typeof(Vector3),
-                typeof(float),
-                typeof(float),
-            },
-            new ArgumentType[]
-            {
-                ArgumentType.Normal,
-                ArgumentType.Normal,
-                ArgumentType.Normal,
-                ArgumentType.Normal,
-                ArgumentType.Normal,
-                ArgumentType.Normal,
-                ArgumentType.Normal,
-                ArgumentType.Ref,
-                ArgumentType.Ref,
-                ArgumentType.Normal,
-                ArgumentType.Normal,
-                ArgumentType.Ref,
-                ArgumentType.Ref,
-                ArgumentType.Ref,
-                ArgumentType.Ref,
-            })]
-        [HarmonyPostfix]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1118:Parameter should not span multiple lines", Justification = "Long Harmony annotation")]
-        private static void PropPopulateGroupData(PropInfo info, int layer, ref float maxInstanceDistance)
-        {
-            // Don't do anything if using vanilla settings.
-            if (CurrentMode == OverrideMode.Vanilla)
-            {
-                return;
-            }
-
-            // Ensure correct layer.
-            if (info.m_prefabDataLayer == layer)
-            {
-                maxInstanceDistance = Mathf.Max(PropMinDistance, maxInstanceDistance * s_propMult);
             }
         }
     }
