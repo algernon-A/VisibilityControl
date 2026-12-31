@@ -105,62 +105,12 @@ namespace VisibilityControl.Patches
         }
 
         /// <summary>
-        /// Harmony postfix to <see cref="BuildingInfo.RefreshLevelOfDetail"/> to apply custom LOD visibility distance modifiers.
-        /// </summary>
-        /// <param name="__instance"><see cref="BuildingInfo"/> instance.</param>
-        [HarmonyPatch(typeof(BuildingInfo), nameof(BuildingInfo.RefreshLevelOfDetail))]
-        [HarmonyPostfix]
-        private static void BuildingRefreshLOD(BuildingInfo __instance)
-        {
-            // Don't do anything if using vanilla settings.
-            if (CurrentMode == OverrideMode.Vanilla)
-            {
-                return;
-            }
-
-            // Get current override distance.
-            float overrideDistance = OverrideDistance;
-
-            // Only applies to instances with LODs.
-            if (__instance.m_lodMesh != null)
-            {
-                __instance.m_minLodDistance = overrideDistance < 0f ? Mathf.Max(s_buildingMinDistance, __instance.m_minLodDistance * s_buildingMult) : overrideDistance;
-                __instance.m_maxLodDistance = overrideDistance < 0f ? Mathf.Max(s_buildingMinDistance, __instance.m_maxLodDistance * s_buildingMult) : overrideDistance;
-            }
-        }
-
-        /// <summary>
         /// Harmony postfix to <see cref="BuildingInfoBase.RefreshLevelOfDetail"/> to apply custom LOD visibility distance modifiers.
         /// </summary>
         /// <param name="__instance"><see cref="BuildingInfoBase"/> instance.</param>
         [HarmonyPatch(typeof(BuildingInfoBase), nameof(BuildingInfoBase.RefreshLevelOfDetail), new Type[] { typeof(Vector3) })]
         [HarmonyPostfix]
         private static void BuildingInfoBaseRefreshLOD(BuildingInfoBase __instance)
-        {
-            // Don't do anything if using vanilla settings.
-            if (CurrentMode == OverrideMode.Vanilla)
-            {
-                return;
-            }
-
-            // Get current override distance.
-            float overrideDistance = OverrideDistance;
-
-            // Only applies to instances with LODs.
-            if (__instance.m_lodMesh != null)
-            {
-                __instance.m_minLodDistance = overrideDistance < 0f ? Mathf.Max(s_buildingMinDistance, __instance.m_minLodDistance * s_buildingMult) : overrideDistance;
-                __instance.m_maxLodDistance = overrideDistance < 0f ? Mathf.Max(s_buildingMinDistance, __instance.m_maxLodDistance * s_buildingMult) : overrideDistance;
-            }
-        }
-
-        /// <summary>
-        /// Harmony postfix to <see cref="BuildingInfoSub.RefreshLevelOfDetail"/> to apply custom LOD visibility distance modifiers.
-        /// </summary>
-        /// <param name="__instance"><see cref="BuildingInfoSub"/> instance.</param>
-        [HarmonyPatch(typeof(BuildingInfoSub), nameof(BuildingInfoSub.RefreshLevelOfDetail))]
-        [HarmonyPostfix]
-        private static void BuildingSubRefreshLOD(BuildingInfoSub __instance)
         {
             // Don't do anything if using vanilla settings.
             if (CurrentMode == OverrideMode.Vanilla)
@@ -196,13 +146,26 @@ namespace VisibilityControl.Patches
             }
 
             // Ensure correct layer.
-            if (__instance.m_info.m_prefabDataLayer == layer)
+            BuildingInfo buildingInfo = __instance.m_info;
+            if (buildingInfo.m_prefabDataLayer == layer)
             {
                 // Get current override distance.
                 float overrideDistance = OverrideDistance;
 
                 // Set maximum visibility distance for this item.
-                maxInstanceDistance = overrideDistance < 0f ? Mathf.Max(s_buildingMinDistance, maxInstanceDistance * s_buildingMult) : overrideDistance;
+                if (overrideDistance < 0f)
+                {
+                    // No override distance - use multiplier.
+                    if (buildingInfo.m_lodMesh != null && !buildingInfo.m_lodMissing)
+                    {
+                        maxInstanceDistance = Mathf.Max(buildingInfo.m_minLodDistance, maxInstanceDistance);
+                    }
+                }
+                else
+                {
+                    // Override distance - use that.
+                    maxInstanceDistance = overrideDistance;
+                }
             }
         }
     }
