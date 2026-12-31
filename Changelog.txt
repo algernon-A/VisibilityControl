@@ -1,3 +1,7 @@
+Version 1.1 -
+
+Remove redundant building LOD distance calculations (fixes double-calculation of building LOD distances and improves performance in higher-detail modes)
+
 Version 1.0.1 - 
 
 Skip net visibility refresh on loading (avoids obscure race condition with some custom content)

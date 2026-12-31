@@ -18,7 +18,7 @@ namespace VisibilityControl.AdditiveShader
         /// Expanded visibility distance used for props using the additive shader.
         /// Workaround for LODs not being able to use the shader.
         /// </summary>
-        internal const float ExpandedPropVisibilityDistance = 25000f;
+        internal const float ExpandedPropVisibilityDistance = 7000f;
 
         // Shader property names.
         private const string ShaderFadeProperty = "_InvFade";
