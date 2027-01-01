@@ -68,6 +68,12 @@ namespace VisibilityControl
         public float XMLPropMinDistance { get => PropMinDistance; set => PropMinDistance = value; }
 
         /// <summary>
+        /// Gets or sets the maximum prop LOD visibility distance.
+        /// </summary>
+        [XmlElement("PropMaxDistance")]
+        public float XMLPropMaxDistance { get => PropMaxDistance; set => PropMaxDistance = value; }
+
+        /// <summary>
         /// Gets or sets the prop LOD distance multiplier.
         /// </summary>
         [XmlElement("PropMultiplier")]

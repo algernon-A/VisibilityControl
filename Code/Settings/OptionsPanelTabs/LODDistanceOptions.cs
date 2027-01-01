@@ -36,6 +36,7 @@ namespace VisibilityControl
         private readonly UISlider _vehicleMinDistanceSlider;
         private readonly UISlider _vehicleMultSlider;
         private readonly UISlider _propMinDistanceSlider;
+        private readonly UISlider _propMaxDistanceSlider;
         private readonly UISlider _propMultSlider;
         private readonly UISlider _decalDistanceSlider;
         private readonly UISlider _treeDistanceSlider;
@@ -75,6 +76,7 @@ namespace VisibilityControl
                 _vehicleMinDistanceSlider.value = DefaultVehicleMinDistance;
                 _vehicleMultSlider.value = DefaultVehicleMult;
                 _propMinDistanceSlider.value = DefaultPropMinDistance;
+                _propMaxDistanceSlider.value = DefaultPropMaxDistance;
                 _propMultSlider.value = DefaultPropMult;
                 _decalDistanceSlider.value = DefaultDecalDistance;
                 _treeDistanceSlider.value = DefaultTreeDistance;
@@ -141,6 +143,11 @@ namespace VisibilityControl
             _propMinDistanceSlider = UISliders.AddPlainSliderWithValue(scrollPanel, LeftMargin, currentY, Translations.Translate("MIN_DISTANCE"), MinPropDistance, MaxPropDistance, 1f, PropMinDistance, distanceFormat);
             _propMinDistanceSlider.eventValueChanged += (c, value) => PropMinDistance = value;
             _propMinDistanceSlider.parent.tooltip = Translations.Translate("MIN_DISTANCE_TIP");
+            currentY += SliderMargin;
+
+            _propMaxDistanceSlider = UISliders.AddPlainSliderWithValue(scrollPanel, LeftMargin, currentY, Translations.Translate("MAX_DISTANCE"), MinPropDistance, MaxPropDistance, 1f, PropMaxDistance, distanceFormat);
+            _propMaxDistanceSlider.eventValueChanged += (c, value) => PropMaxDistance = value;
+            _propMaxDistanceSlider.parent.tooltip = Translations.Translate("MAX_DISTANCE_TIP");
             currentY += SliderMargin;
 
             _propMultSlider = UISliders.AddPlainSliderWithValue(scrollPanel, LeftMargin, currentY, Translations.Translate("DISTANCE_MULT"), MinPropMult, MaxPropMult, 0.5f, PropMultiplier, multiplierFormat);

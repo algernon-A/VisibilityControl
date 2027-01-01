@@ -5,8 +5,6 @@
 
 namespace VisibilityControl.Patches
 {
-    using System;
-    using System.Collections.Generic;
     using HarmonyLib;
     using UnityEngine;
     using static PrefabManager;
@@ -35,6 +33,12 @@ namespace VisibilityControl.Patches
         internal const float DefaultPropMinDistance = 100f;
 
         /// <summary>
+        /// Default MAXIMUM prop LOD distance.
+        /// Set to a resonable default.
+        /// </summary>
+        internal const float DefaultPropMaxDistance = 4000f;
+
+        /// <summary>
         /// Default prop LOD distance multiplier.
         /// </summary>
         internal const float DefaultPropMult = 1f;
@@ -58,6 +62,7 @@ namespace VisibilityControl.Patches
         private static float s_propMinDistance = DefaultPropMinDistance;
         private static float s_propMult = DefaultPropMult;
         private static float s_decalDistance = DefaultDecalDistance;
+        private static float s_propMaxDistance = DefaultPropMaxDistance;
 
         /// <summary>
         /// Gets or sets the minimum prop LOD visibility distance.
@@ -71,6 +76,27 @@ namespace VisibilityControl.Patches
             {
                 // Enforce bounds.
                 s_propMinDistance = Mathf.Clamp(value, MinPropDistance, MaxPropDistance);
+
+                // Refresh prefabs if game is loaded.
+                if (Loading.IsLoaded)
+                {
+                    RefreshVisibility();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the MAXIMUM prop LOD visibility distance.
+        /// This enforces a maximum distance, regardless of factors such as adaptive visibility, additive shader usage, etc.
+        /// </summary>
+        internal static float PropMaxDistance
+        {
+            get => s_propMaxDistance;
+
+            set
+            {
+                // Enforce bounds.
+                s_propMaxDistance = Mathf.Clamp(value, MinPropDistance, MaxPropDistance);
 
                 // Refresh prefabs if game is loaded.
                 if (Loading.IsLoaded)
@@ -145,7 +171,7 @@ namespace VisibilityControl.Patches
             if (__instance.m_isDecal && __instance.m_material && __instance.m_material.shader.name.Equals("Custom/Props/Decal/Blend"))
             {
                 // Decal.
-                // Calculate override distance as max (otherwise decals won't be visibible at all in LOD mode).
+                // Calculate override distance as max (otherwise decals won't be visible at all in LOD mode).
                 float convertedDistance = Mathf.Max(s_decalDistance, overrideDistance) * 1.1f;
                 double decalFadeFactor = 1d / (convertedDistance * convertedDistance);
 
@@ -162,6 +188,9 @@ namespace VisibilityControl.Patches
                 // Apply override distance as max, otherwise props won't be visible at all in LOD mode.
                 __instance.m_maxRenderDistance = Mathf.Max(s_propMinDistance, __instance.m_maxRenderDistance * propMult, overrideDistance);
             }
+
+            // Enforce maximum prop LOD distance.
+            __instance.m_maxRenderDistance = Mathf.Min(__instance.m_maxRenderDistance, s_propMaxDistance);
         }
     }
 }
