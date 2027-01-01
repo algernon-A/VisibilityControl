@@ -260,7 +260,7 @@ namespace VisibilityControl.AdditiveShader
             {
                 case AssetType.Prop:
                     PropInfo propInfo = _prefab as PropInfo;
-                    propInfo.m_lodRenderDistance = propInfo.m_maxRenderDistance = CachedRenderDistance;
+                    propInfo.m_lodRenderDistance = propInfo.m_maxRenderDistance = Mathf.Min(CachedRenderDistance, Patches.LodDistanceProps.PropMaxDistance);
                     propInfo.m_material.SetFloat(ShaderIntensityProperty, visible ? Profile.m_intensity : 0f);
                     break;
 
